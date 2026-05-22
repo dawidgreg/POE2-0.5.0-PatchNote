@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Path of Exile 2 — Return of the Ancients (0.5.0) Dashboard</title>
+<style>
+  :root {
+    --bg:         #0b0a08;
+    --bg-elev-1:  #131210;
+    --bg-elev-2:  #1c1a16;
+    --bg-elev-3:  #25221d;
+    --stroke:     #3a342a;
+    --stroke-2:   #4c463a;
+    --text-1:     #efe6d2;
+    --text-2:     #b8ad95;
+    --text-3:     #7a715f;
+    --text-4:     #4a4538;
+    --accent:     #d4a85a;       /* PoE amber/gold */
+    --accent-2:   #f2c878;
+    --accent-dim: #6b522b;
+    --success:    #7fb069;
+    --success-bg: #1a2415;
+    --danger:     #d96b6b;
+    --danger-bg:  #2a1614;
+    --warning:    #e4a458;
+    --warning-bg: #2a1f10;
+    --info:       #6ba0c4;
+    --info-bg:    #131e26;
+    --neutral:    #8a8170;
+    --neutral-bg: #1c1a16;
+    --shadow:     0 0 0 1px var(--stroke);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text-1);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(212, 168, 90, 0.04), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(107, 160, 196, 0.03), transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px 28px 64px;
+  }
+
+  /* ---------- Header / Hero ---------- */
+  .hero { display: flex; flex-direction: column; gap: 16px; }
+
+  .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--text-2); font-size: 12px; }
+
+  .h1 {
+    font-size: 34px;
+    margin: 0;
+    letter-spacing: 0.2px;
+    font-weight: 700;
+    color: var(--text-1);
+  }
+  .h1 .subtitle {
+    font-weight: 400;
+    color: var(--accent);
+    font-size: 18px;
+    margin-left: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .lead { color: var(--text-2); max-width: 920px; }
+  .lead strong { color: var(--text-1); font-weight: 600; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .stat {
+    background: var(--bg-elev-1);
+    border: 1px solid var(--stroke);
+    border-radius: 4px;
+    padding: 14px 16px;
+  }
+  .stat .num {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-1);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .lab { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-3); margin-top: 4px; }
+  .stat.success .num { color: var(--success); }
+  .stat.danger  .num { color: var(--danger); }
+  .stat.warning .num { color: var(--warning); }
+  .stat.info    .num { color: var(--info); }
+
+  a { color: var(--accent-2); text-decoration: none; border-bottom: 1px solid var(--accent-dim); }
+  a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ---------- Filters / Tabs ---------- */
+  .toolbar {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pill {
+    background: transparent;
+    color: var(--text-2);
+    border: 1px solid var(--stroke-2);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: background 80ms ease, color 80ms ease, border-color 80ms ease;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .pill:hover { color: var(--text-1); border-color: var(--text-3); }
+  .pill.active {
+    background: var(--bg-elev-3);
+    color: var(--text-1);
+    border-color: var(--accent-dim);
+  }
+
+  .pill.classes-tab { border-color: var(--info); color: var(--info); }
+  .pill.classes-tab.active { background: var(--info-bg); color: #d2e6f3; border-color: var(--info); }
+
+  .pill.sm { padding: 3px 9px; font-size: 11px; }
+
+  .pill.tone-success { color: var(--success); border-color: rgba(127, 176, 105, 0.5); }
+  .pill.tone-success.active { background: var(--success-bg); border-color: var(--success); color: #c1deaf; }
+  .pill.tone-danger { color: var(--danger); border-color: rgba(217, 107, 107, 0.5); }
+  .pill.tone-danger.active { background: var(--danger-bg); border-color: var(--danger); color: #f0b8b8; }
+  .pill.tone-warning { color: var(--warning); border-color: rgba(228, 164, 88, 0.5); }
+  .pill.tone-warning.active { background: var(--warning-bg); border-color: var(--warning); color: #f5d2a8; }
+  .pill.tone-info { color: var(--info); border-color: rgba(107, 160, 196, 0.5); }
+  .pill.tone-info.active { background: var(--info-bg); border-color: var(--info); color: #c4dceb; }
+
+  .filters {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .filters .spacer { flex: 1; }
+  .search {
+    background: var(--bg-elev-1);
+    border: 1px solid var(--stroke-2);
+    border-radius: 4px;
+    color: var(--text-1);
+    padding: 8px 12px;
+    font-size: 13px;
+    width: 320px;
+    font-family: inherit;
+    transition: border-color 80ms ease;
+  }
+  .search::placeholder { color: var(--text-3); }
+  .search:focus { outline: none; border-color: var(--accent-dim); }
+
+  .divider { height: 1px; background: var(--stroke); margin: 20px 0; border: 0; }
+
+  /* ---------- Content ---------- */
+  .h2 {
+    font-size: 22px;
+    margin: 0;
+    color: var(--text-1);
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  .h3 {
+    font-size: 16px;
+    margin: 0;
+    color: var(--text-1);
+    font-weight: 600;
+  }
+  .blurb { color: var(--text-2); margin-top: 4px; }
+  .muted { color: var(--text-3); font-size: 12px; }
+  .small { font-size: 12px; }
+  .italic { font-style: italic; color: var(--text-3); }
+
+  .section-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .change {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    gap: 14px;
+    align-items: start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--bg-elev-2);
+  }
+  .change:last-child { border-bottom: 0; }
+  .change .text { color: var(--text-1); }
+  .change .tag { color: var(--text-3); font-size: 12px; margin-top: 4px; }
+
+  /* ---------- Overview ---------- */
+  .overview {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 920px) { .overview { grid-template-columns: 1fr; } }
+
+  .callout {
+    border: 1px solid var(--info);
+    background: var(--info-bg);
+    border-radius: 4px;
+    padding: 14px 16px;
+    color: var(--text-1);
+    margin-bottom: 20px;
+  }
+  .callout .title { color: var(--info); font-weight: 600; margin-bottom: 4px; }
+
+  /* Pie/donut chart container */
+  .chart-card {
+    border: 1px solid var(--stroke);
+    background: var(--bg-elev-1);
+    border-radius: 4px;
+    padding: 16px;
+  }
+
+  /* Table */
+  table.heat {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--stroke);
+    background: var(--bg-elev-1);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  table.heat th, table.heat td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--bg-elev-2);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  table.heat th {
+    color: var(--text-3);
+    font-weight: 500;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: var(--bg-elev-2);
+  }
+  table.heat td.right, table.heat th.right { text-align: right; }
+  table.heat tbody tr:hover { background: var(--bg-elev-2); cursor: pointer; }
+  table.heat tbody tr:last-child td { border-bottom: 0; }
+  table.heat .b-success { color: var(--success); }
+  table.heat .b-danger  { color: var(--danger); }
+  table.heat .b-warning { color: var(--warning); }
+  table.heat .b-info    { color: var(--info); }
+  table.heat .b-total   { color: var(--text-1); font-weight: 600; }
+
+  /* ---------- Class roster ---------- */
+  .class-block { margin-bottom: 28px; }
+  .class-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .class-header .spacer { flex: 1; }
+
+  .asc-grid {
+    display: grid;
+    gap: 12px;
+  }
+  .asc-grid.cols-1 { grid-template-columns: 1fr; }
+  .asc-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .asc-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 920px) {
+    .asc-grid.cols-3, .asc-grid.cols-2 { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--bg-elev-1);
+    border: 1px solid var(--stroke);
+    border-radius: 4px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--stroke);
+    background: var(--bg-elev-2);
+  }
+  .card-header .name {
+    font-weight: 600;
+    color: var(--text-1);
+    font-size: 13px;
+  }
+  .card-header .trailing { margin-left: auto; }
+  .card-body { padding: 14px; }
+
+  .summary-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0;
+  }
+
+  /* corner stripe for new class */
+  .card.is-new { box-shadow: inset 3px 0 0 var(--warning); }
+  .card.untouched .card-body { color: var(--text-3); font-style: italic; }
+
+  /* ---------- Misc ---------- */
+  .hidden { display: none !important; }
+
+  .footer {
+    margin-top: 56px;
+    color: var(--text-3);
+    font-size: 12px;
+    text-align: center;
+    border-top: 1px solid var(--stroke);
+    padding-top: 16px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-meta">
+      <span class="pill tone-warning active sm">Patch 0.5.0</span>
+      <span class="pill tone-info sm">Early Access</span>
+      <span class="pill sm">Path of Exile 2</span>
+      <span style="flex:1"></span>
+      <span class="muted">Posted 21 May 2026 · Grinding Gear Games</span>
+    </div>
+    <h1 class="h1">Return of the Ancients <span class="subtitle">Content Update 0.5.0</span></h1>
+    <p class="lead">
+      <strong>Return of the Ancients</strong> ships the brand-new <strong>Runes of Aldur</strong> league,
+      an endgame overhaul (<strong>Origins of Divinity</strong>), the new <strong>Masters of the Atlas</strong> system,
+      six refreshed league storylines, two new Ascendancies (<strong>Martial Artist</strong> / Monk and
+      <strong>Spirit Walker</strong> / Huntress), 47+ new Uniques and 21 Lineage Supports, plus a sweeping pass
+      on skills, passives, supports and items.
+    </p>
+
+    <div class="stats-grid" id="hero-stats"></div>
+
+    <div class="hero-meta" style="margin-top: 6px;">
+      <span class="muted">
+        Source:
+        <a href="https://www.pathofexile.com/forum/view-thread/3932540" target="_blank" rel="noopener">pathofexile.com/forum/view-thread/3932540</a>
+      </span>
+      <span class="spacer" style="flex:1"></span>
+      <span class="muted">Classifications are editorial; bug fixes are mostly grouped as Neutral.</span>
+    </div>
+  </section>
+
+  <!-- TOOLBAR -->
+  <section class="toolbar">
+    <div class="tabs" id="section-tabs"></div>
+    <div class="filters">
+      <div class="tabs" id="type-filter"></div>
+      <span class="spacer"></span>
+      <input id="search" class="search" placeholder="Filter by keyword (e.g. Comet, ES Recharge, Tul)…" />
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- CONTENT -->
+  <main id="content"></main>
+
+  <div class="footer">
+    Built from the official 0.5.0 patch notes · Made for analysis. Path of Exile 2 © Grinding Gear Games.
+  </div>
+</div>
+
+<script>
+// ============================ DATA ============================
+const SECTIONS = [
+  {
+    id: "runes-of-aldur",
+    title: "Runes of Aldur League",
+    blurb: "Brand-new economy league built around Remnants, Verisium currency and Runeforging crafting.",
+    changes: [
+      { text: "New league: fresh economy, Remnants in every area let you craft items via Runic Recipes.", type: "new" },
+      { text: "Remnants have 2–10 craft slots; more slots = rarer reward but tougher encounter waves.", type: "new" },
+      { text: "Verisium metal: brand new currency dropped by Remnant monsters.", type: "new" },
+      { text: "New NPC Farrow with 4 campaign quests unlocking crafting features.", type: "new" },
+      { text: "Verisium Runeforging (Act 1): adds Runic Ward to armours; under-lvl-55 armours gain it for free.", type: "new" },
+      { text: "Runic Ward — new defence; kicks in at 1 Life, regenerates independently.", type: "new" },
+      { text: "13 new Alloy currencies — replace an existing mod with a crafted one (Perfect Essence-style).", type: "new" },
+      { text: "Unique Verisium Runeforging (Act 3) upgrades sub-55 Unique Weapons / Armours.", type: "new" },
+      { text: "13 Ancient Runes — weapon-type specific powerful bonuses from Remnant encounters (Act 4).", type: "new" },
+      { text: "13 Mythical early-game runes for lvl 15+ characters.", type: "new" },
+      { text: "3 Fluxes — transform item resistances from one element to another.", type: "new" },
+      { text: "15 Meta crafting runes obtainable from Remnants.", type: "new" },
+      { text: "60+ runes craftable by destroying a Unique to inherit some of its properties.", type: "new" },
+      { text: "15+ Runic Ward runes that add or modify Runic-Ward related properties.", type: "new" },
+      { text: "21 new Kalguuran Skills craftable from Remnants (Skyfall, Triskelion Cascade, Frostflame Nova, …).", type: "new" },
+      { text: "8 new Kalguuran Supports (Healing Runes, Runeforged Blades, Scouring Flame, …).", type: "new" },
+      { text: "Expedition Remnants converted into Runes of Aldur Remnants.", type: "neutral" },
+      { text: "New endgame storyline: expedition with Farrow to the Ocean and the Verisium meteor.", type: "new" },
+      { text: "New Atlas hub: The Ruins of Kingsmarch (south-east of start).", type: "new" },
+      { text: "Logbooks become Ocean Exploring — unveil ocean sections with islands & underground areas.", type: "new" },
+      { text: "Medved, Vorana and Uhtred join Olroth as the 4 Faction Leaders on new islands.", type: "new" },
+      { text: "Olroth drops a key to a brand-new Pinnacle Boss for the league.", type: "new" },
+      { text: "First-ever PoE2 challenges; rewards include the Knight of Aldur Armour Set and Totem of Aldur hideout decoration.", type: "new" },
+      { text: "Free passive-tree refund granted on all existing characters due to the rework.", type: "buff" },
+      { text: "HC variants of Runes of Aldur parent to the Standard equivalent — dead HC chars continue in SC.", type: "new" }
+    ]
+  },
+  {
+    id: "endgame-overhaul",
+    title: "Origins of Divinity (Endgame Overhaul)",
+    blurb: "Atlas reorganised around fixed points of interest, league quests, and a new Fortress storyline.",
+    changes: [
+      { text: "Atlas now has fixed points of interest — clear, easy-to-find objectives.", type: "buff" },
+      { text: "Every league mechanic on the Atlas now has a quest line guiding you to its Pinnacle Boss.", type: "buff" },
+      { text: "All Pinnacle Bosses have a deterministic Quest version and a tougher repeatable Infinite Farm version.", type: "buff" },
+      { text: "30 new Endgame Map Areas added.", type: "new" },
+      { text: "New storyline: Cataclysm of the Beast — the Fortress rises after your first tower.", type: "new" },
+      { text: "Maps inside the Fortress give Atlas Passive Points — fully replaces the old method.", type: "neutral" },
+      { text: "Atlas Tree expanded with 300+ nodes and is now fully allocatable. No respec — multi-choice nodes swap freely.", type: "buff" },
+      { text: "Ancient Modifiers on maps add or modify content; secondary content mods now implicitly add that content too.", type: "buff" },
+      { text: "40+ new Ancient Modifiers can appear on any map outside the Fortress.", type: "new" },
+      { text: "3 Gateway Maps with 2 new bosses to access different Fortress sections.", type: "new" },
+      { text: "New Precursor Tower Maps added outside the Fortress.", type: "new" },
+      { text: "Burning Monolith + Arbiter of Ash moved into the Fortress.", type: "neutral" },
+      { text: "Quest versions of Crisis fragments added to two Enigma chambers inside the Fortress.", type: "new" },
+      { text: "2 new Citadel maps with bosses dropping keys to the new Pinnacle Boss.", type: "new" },
+      { text: "New Pinnacle Boss: Arbiter of Divinity.", type: "new" },
+      { text: "Fortress maps can alternately be completed by killing Arbiter of Divinity 5 times.", type: "buff" },
+      { text: "Masters of the Atlas — ascendancy-style endgame progression with 3 masters, swappable between maps.", type: "new" },
+      { text: "Each master has 12 nodes; pick 4 at a time, all three masters allocatable simultaneously.", type: "new" },
+      { text: "New master: Doryani's Science (clear a corruption nexus to unlock).", type: "new" },
+      { text: "New master: Hilda's Hunting (visit Hilda's Campsite south-west of start).", type: "new" },
+      { text: "New master: Jado's Spycraft (complete an anomaly map near start).", type: "new" }
+    ]
+  },
+  {
+    id: "delirium",
+    title: "Delirium",
+    blurb: "New storyline, revamped tree, depth-bar encounters, and a new Pinnacle Boss.",
+    changes: [
+      { text: "New storyline: an ancient Trickster God spreads madness across Wraeclast.", type: "new" },
+      { text: "New hub: The Withered Willow (south-west of Atlas start).", type: "new" },
+      { text: "Delirium Atlas Tree completely revamped.", type: "neutral" },
+      { text: "Depth/progress bar shows how deep you are in the fog and the route to the map boss.", type: "buff" },
+      { text: "New Delirium Encounters spawn from coloured mirror shards along the bar.", type: "new" },
+      { text: "Fog now visually points toward the map boss.", type: "buff" },
+      { text: "Map bosses in Delirium are always 100% delirious.", type: "buff" },
+      { text: "Reduced damage and life bonus given to monsters by Delirium.", type: "buff" },
+      { text: "5 new Elite Delirium Monsters added.", type: "new" },
+      { text: "New sub-area: Loathsome Mire.", type: "new" },
+      { text: "Two new Amulet bases from Loathsome Mire grant two instilled notables at -1 suffix or -1 prefix.", type: "new" },
+      { text: "Liquid Emotions can craft additional mods on Jewels (greater-essence style).", type: "buff" },
+      { text: "Grand Mirrors can spawn on the Atlas — kill the duplicated map boss to unlock the Trial of Madness.", type: "new" },
+      { text: "Trial of Madness: fog spreads from your chosen map; Deliriousness scales 10%→200%.", type: "new" },
+      { text: "Rare and Unique monsters in Delirious maps gain new Delirious modifiers.", type: "new" },
+      { text: "3 Potent emotions drop from Delirious map bosses for new jewel crafted mods.", type: "new" },
+      { text: "16 new Passive-Tree Notables instillable via emotions, not normally available on the tree.", type: "new" },
+      { text: "Simulacrum updated — now a 7-wave encounter.", type: "neutral" },
+      { text: "Simulacrum completion grants a key to face the new Delirium Pinnacle Boss.", type: "new" },
+      { text: "10 new Ancient Emotions used to craft Timelost Jewels; 3 Ancient Potent emotions for special timelost mods.", type: "new" },
+      { text: "Some non-amulet Delirium Uniques can now roll Raven-Touched to be instilled.", type: "buff" }
+    ]
+  },
+  {
+    id: "breach",
+    title: "Breach",
+    blurb: "New crafting tree, hub, stabilised breaches and a new boss duo.",
+    changes: [
+      { text: "New storyline: travel to the Monastery of the Keepers and discover The Genesis Tree.", type: "new" },
+      { text: "New hub: The Monastery of the Keepers (south of Atlas start).", type: "new" },
+      { text: "Breach Atlas Tree completely revamped.", type: "neutral" },
+      { text: "Breach now shows a progress bar — time-to-close plus extension from kills.", type: "buff" },
+      { text: "Hitting 100% spawns a Stabilised Breach with extra challenges.", type: "new" },
+      { text: "New Stabilised Breach boss: Vruun, Marshal of Xesht.", type: "new" },
+      { text: "New crafting system: The Genesis Tree (uses Wombgifts + Hiveblood).", type: "new" },
+      { text: "Genesis Tree creates Rings, Amulets, Belts and Currency, with allocatable nodes.", type: "new" },
+      { text: "6 new Ring bases exclusive to Genesis Tree.", type: "new" },
+      { text: "4 new Amulet bases exclusive to Genesis Tree.", type: "new" },
+      { text: "4 new Belt bases exclusive to Genesis Tree.", type: "new" },
+      { text: "New Caster + Minion mods craftable on Rings and Belts via Genesis Tree.", type: "new" },
+      { text: "Catalysts no longer drop from monsters — only obtained via Genesis Tree.", type: "nerf" },
+      { text: "12 new Catalysts add quality modifiers to Jewels.", type: "new" },
+      { text: "Breach kills now drop Hiveblood, Wombgifts and Breachstone Splinters.", type: "buff" },
+      { text: "Stacked splinters become a wombgift turned in to the Tree to create a Breachstone.", type: "neutral" },
+      { text: "New Breach Domains: use a Breachstone to reveal interior maps.", type: "new" },
+      { text: "Breach Domain maps host new encounters: Breach Hives, Sky Hives, Sky Fortresses.", type: "new" },
+      { text: "Sky Hives: defend Ailith through a multi-wave encounter; she gains triggerable abilities.", type: "new" },
+      { text: "Fortresses: new dual boss Tul and Esh — key to the existing Breach Pinnacle Boss.", type: "new" }
+    ]
+  },
+  {
+    id: "ritual",
+    title: "Ritual",
+    blurb: "New storyline, hub, revamped tree and the Rite of the Nameless.",
+    changes: [
+      { text: "New storyline: Aoife's restless spirit, untethered by the King in the Mists.", type: "new" },
+      { text: "New hub: Caer Tarth (west of Atlas start).", type: "new" },
+      { text: "Ritual Atlas Tree completely revamped.", type: "neutral" },
+      { text: "Locusts now guide you to the next Altar after a Ritual encounter.", type: "buff" },
+      { text: "Endgame Ritual Reward screen now only contains Uniques or Omens.", type: "buff" },
+      { text: "Unspent tribute can be sacrificed for an Audience with the King.", type: "buff" },
+      { text: "King in the Mists drops Head of the King — the key to the Rite of the Nameless.", type: "new" },
+      { text: "Rite of the Nameless: 5 chained maps; map monsters reappear across the chain.", type: "new" },
+      { text: "Extra modifiers stack on later maps in the Rite for added difficulty and reward.", type: "new" },
+      { text: "Each Rite map awards one element of the key to the Ritual Pinnacle Boss.", type: "new" },
+      { text: "New boss: The Queen in the Mists (allocated via Atlas Tree node) — drops 3 new corrupted Idols.", type: "new" },
+      { text: "Freythorn Rituals no longer show deferred items — prevents loss when returning on higher chars.", type: "buff" }
+    ]
+  },
+  {
+    id: "vaal",
+    title: "Fate of the Vaal → Core",
+    blurb: "Moved into core game; reworked Temple flow and updated unique outcomes.",
+    changes: [
+      { text: "Fate of the Vaal is now core — first 6 Ancient Beacons appear in Act 3; second 6 in the Interludes.", type: "buff" },
+      { text: "Dedicated Atlas Passive Tree added for Fate of the Vaal.", type: "buff" },
+      { text: "Atziri's Temple lives in Lira Vaal (NE of start); city maps always have Energised Crystals.", type: "new" },
+      { text: "New Temple Precursor Tablets guarantee Vaal Beacons in your map.", type: "new" },
+      { text: "Cannot prevent a room being deleted from the Temple — kills the 'snake' strategy.", type: "nerf" },
+      { text: "Starting number of Temple rooms increased — reach Atziri faster.", type: "buff" },
+      { text: "Rooms upgradable to Tier 4 after unlocking on the Temple Atlas Tree.", type: "buff" },
+      { text: "Console Reward Rooms (post-Architect) significantly improved with new varieties and upgrades.", type: "buff" },
+      { text: "Accessible Restricted Rooms always destabilise upon exiting the Temple.", type: "neutral" },
+      { text: "Atziri's Temple Medallion drop rate now scales with number of paths in addition to rooms.", type: "buff" },
+      { text: "Room-based Medallions can no longer be used inside an active Temple.", type: "nerf" },
+      { text: "Room-based Medallions now show upgrade info on hover.", type: "buff" },
+      { text: "Medallions now print descriptive errors when they can't be placed.", type: "buff" },
+      { text: "Default Energised Crystal cap raised to 60; max Medallions to 6 — old upgrade Medallions no longer necessary.", type: "buff" },
+      { text: "Temple monster level now factors in the level of areas where its crystals were obtained.", type: "buff" },
+      { text: "Corruption Chamber Temple Bonuses now grant Monster Modifiers Chance instead of Additional Monster Modifiers.", type: "neutral" },
+      { text: "Temple portals now spawn matching portals in the parent Vaal Ruins.", type: "buff" },
+      { text: "Completed Vaal Beacons now show a greyed-out minimap icon.", type: "buff" },
+      { text: "4 types of Infusers: Vaal Armourer's (Armour), Blacksmith's (Martial), Arcanist's (Wands/Staves/Sceptres), Catalysing (Jewellery).", type: "new" },
+      { text: "All Infusers require 20%+ Quality on the target item.", type: "nerf" },
+      { text: "Vaal Currency stack size raised to 5,000 in Currency Stash wildcard slots.", type: "buff" },
+      { text: "Atziri's Rule (Unique Staff): increased Life Cost Efficiency 10–20% (was 20–40%).", type: "nerf" },
+      { text: "Atziri's Splendour (Body Armour): +66–100 ES (was +100–200).", type: "nerf" },
+      { text: "Covenant (Body Armour): 10–25% Life Cost Efficiency (was 25–50%).", type: "nerf" },
+      { text: "Hateforge: now grants +16–30 max Rage from a single Glory skill use in past 20s (was stackable per-skill cap 5).", type: "neutral" },
+      { text: "Rathpith Globe (Focus): 8–15% Life Cost Efficiency (was 12–20%).", type: "nerf" },
+      { text: "Shackles of the Wretched: no longer reflects non-Freeze ailments — now 10–15% inc Damage per Curse on you.", type: "neutral" },
+      { text: "The Vertex (Helmet): no longer +2–4 to all Skill Gems — now +3–5 to all Curse Skill Gems.", type: "nerf" }
+    ]
+  },
+  {
+    id: "abyss",
+    title: "Abyss",
+    blurb: "Larger cracks, revamped tree, and modifier-availability tweaks.",
+    changes: [
+      { text: "Large Abyss cracks now appear on the Atlas; completing them always grants an Abyssal Depths with a boss.", type: "buff" },
+      { text: "Abyss Atlas Tree revamped with many new nodes.", type: "neutral" },
+      { text: "Kulemak's Invitation is now always allocated to the Map owner.", type: "buff" },
+      { text: "Abyss Omens no longer drop below area level 65.", type: "nerf" },
+      { text: "Chest-count modifiers now apply to Abyss chests and to the chance of finding an Abyssal Depths.", type: "buff" },
+      { text: "Adjusted damage of the Meteoric Demise Abyss Monster modifier.", type: "neutral" },
+      { text: "Lithomantic Runes (modifier) now activate after a longer delay.", type: "nerf" }
+    ]
+  },
+  {
+    id: "expedition",
+    title: "Expedition",
+    blurb: "Temporarily integrated with Runes of Aldur; Recombinator gone.",
+    changes: [
+      { text: "Expedition League temporarily disabled on Standard due to Runes of Aldur integration.", type: "nerf" },
+      { text: "Recombinator disabled. Omen of Recombination removed and existing copies deleted on login.", type: "nerf" },
+      { text: "Forgotten By Time Precursor Tablet temporarily disabled from dropping.", type: "nerf" },
+      { text: "Expedition Explosives wait until most unearthed monsters are killed before detonating.", type: "buff" },
+      { text: "You can now use stash currency to buy from Expedition Vendors.", type: "buff" }
+    ]
+  },
+  {
+    id: "other-endgame",
+    title: "Other Endgame Changes",
+    blurb: "Atlas reset, waystone changes and tablet rebalancing.",
+    changes: [
+      { text: "Atlas reset — your tablets/waystones still work, but you must redo Origins of Divinity to get tree points.", type: "neutral" },
+      { text: "Added search to the Endgame Atlas Map.", type: "buff" },
+      { text: "You can zoom out slightly further on the Atlas screen.", type: "buff" },
+      { text: "Calamity Fragments (Primary/Secondary/Tertiary) no longer obtainable — replaced by Quest/Infinite pinnacle versions.", type: "neutral" },
+      { text: "Same-type tablets can be stacked to increase league content (varies per type).", type: "buff" },
+      { text: "Empty tablet slots now contribute to random non-tablet league spawns.", type: "buff" },
+      { text: "Waystones must now be identified before activation in the Map Device.", type: "nerf" },
+      { text: "Orb of Chance now usable on Tablets.", type: "buff" },
+      { text: "Exceptional Items, Fracturing Orbs, Basic and Overseer precursor tablets now require Atlas Passive specialisation.", type: "nerf" },
+      { text: "Tablets disallowed on maps that cannot have extra content (Unique Maps etc).", type: "nerf" },
+      { text: "League-specific Tablets no longer drop from non-Map areas (Sim, Abyssal Depths, Twisted Domain).", type: "nerf" },
+      { text: "Lowered base chances for Essences, Azmeri Spirits, Shrines, Strongboxes, Summoning Circles and Rogue Exiles in Maps.", type: "nerf" },
+      { text: "Atlas Passives referencing 'Powerful Map Bosses' now also work with Overseer Precursor Tablets.", type: "buff" },
+      { text: "Precursor Tablet general Modifier values now mirror equivalent Waystone Modifier bonuses; lower roll variance.", type: "neutral" },
+      { text: "Removed many old waystone modifiers (Baron's, Beastly, Brambled, Doryani's, Enervating, Faridun's, Hallowed, of Nemeses, Perennial's, Rusted, Sacrificial).", type: "neutral" },
+      { text: "Reworked suffix/prefix categorisation: prefixes affect monster output, suffixes affect player/monster defences.", type: "neutral" },
+      { text: "Suffix→Prefix migrations: Destruction, Fleeting, Impact, Penetration, Puncturing, Shattering, Splitting, Venom.", type: "neutral" },
+      { text: "Prefix→Suffix migrations: Buffering, Enduring, Enfeebling, Eroding, Evasive, Flaming, Hexwarded, Shocking, Sleet, Slowing.", type: "neutral" },
+      { text: "of Overpowering: no longer grants Freeze/Shock/Flammability — now grants increased Elemental Ailment Application.", type: "neutral" },
+      { text: "Waystone Modifier bonuses now multiplicative with Atlas/other sources (Monster Effectiveness, Pack Size, Rarity, Drop Chance).", type: "buff" },
+      { text: "Pack Size modifiers now also give a chance for an extra Rare Monster in Rare packs.", type: "buff" },
+      { text: "New Monster Rarity stat affects chances of magic/rare monsters and extra mods on Rares.", type: "new" },
+      { text: "Map mods sourcing more Rare/Magic monsters now only display in the header (not the explicit list).", type: "neutral" },
+      { text: "Halved the Quantity and Experience bonus that Monster Effectiveness (e.g. Atziri's Temple) provides.", type: "nerf" },
+      { text: "Omen of Chaotic Rarity/Quantity/Monsters logic inverted — they now PREVENT their mod type instead of guaranteeing it.", type: "neutral" },
+      { text: "New: Omen of Chaotic Effectiveness — Chaos Orb replaces all Waystone mods with no Monster Effectiveness mods.", type: "new" },
+      { text: "Up to 3 of the above Omens may be active simultaneously.", type: "buff" },
+      { text: "Halved 'Damage as Extra' shrine buffs: Freezing, Gloom, Meteoric and Tempest Shrines.", type: "nerf" },
+      { text: "Completion of fixed Atlas locations is shared with party members.", type: "buff" },
+      { text: "Atlas content indicator size increased 50%.", type: "buff" },
+      { text: "Waystones received new 2D art.", type: "neutral" }
+    ]
+  },
+  {
+    id: "campaign",
+    title: "Campaign Replayability",
+    blurb: "Speed-up changes targeting veteran replays.",
+    changes: [
+      { text: "Added visual hints across Campaign areas pointing veterans to the right path.", type: "buff" },
+      { text: "Some Campaign areas have been shortened.", type: "buff" },
+      { text: "Removed the second dreadnaught area — Act 2 boss now lives in The Dreadnaught.", type: "buff" },
+      { text: "Act 3 area order somewhat rearranged for smoother progression.", type: "buff" },
+      { text: "Waterways levers are now pressure pads; final part is pre-drained.", type: "buff" },
+      { text: "Monster density reduced in the second half of the campaign — especially Interludes.", type: "buff" }
+    ]
+  },
+  {
+    id: "player",
+    title: "Player Changes",
+    blurb: "Core player-stat reworks (Leech cap, Deflect formula, defensive keywords).",
+    changes: [
+      { text: "Bleed damage on players is no longer increased while moving (monsters still take more).", type: "buff" },
+      { text: "Max Runic Ward is added to your starting Honour in Trial of the Sekhemas.", type: "buff" },
+      { text: "'Defences' keyword retired: existing uses now explicitly say 'Armour, Evasion and Energy Shield'. Description-only.", type: "neutral" },
+      { text: "Only one Leech instance per resource (Life/Mana/ES) applies at a time — the highest recovery rate one.", type: "nerf" },
+      { text: "Leech damage cap: hits over 40,000 are treated as 40,000 for Leech only — diminishing returns on huge hits.", type: "nerf" },
+      { text: "Deflect formula reworked: linear scaling with Deflection Rating, capped at 95% (matches Evade).", type: "buff" },
+      { text: "New Deflect formula: 150·(1 − A/(A + 0.12·D)).", type: "neutral" },
+      { text: "Parry, Shield Block and Resonating Shield no longer delay Heavy Stun buildup decay.", type: "nerf" },
+      { text: "Melee Attacks apply Splash Damage only once per damaging area (Whirling Assault etc).", type: "nerf" },
+      { text: "Minion removal (weapon swap etc) now prioritises newer minions — preserves older minion cooldown abilities.", type: "buff" },
+      { text: "Minions with Last Gasp / Tecrod's Revenge and Unnamed Heartwood totems can't die from extra damage during the effect.", type: "buff" },
+      { text: "'When you collect a Remnant' stats no longer trigger from ally-shared Remnant effects.", type: "nerf" },
+      { text: "Trinity's buff renamed to Affinity (Resonance is a keystone). Description-only.", type: "neutral" },
+      { text: "Archon Buffs are no longer inherently lost when you attack — this is now exclusive to Elemental Archon.", type: "buff" }
+    ]
+  },
+  {
+    id: "new-content",
+    title: "New Content & Features",
+    blurb: "New ascendancies, Lineage Supports, Uniques, and quality-of-life features.",
+    changes: [
+      { text: "NEW Ascendancy: Martial Artist (Monk) — runed body, illusory bells, hand-to-hand mastery.", type: "new", tag: "Monk" },
+      { text: "NEW Ascendancy: Spirit Walker (Huntress) — Stag/Owl/Bear bonds and spectral companions.", type: "new", tag: "Huntress" },
+      { text: "New Lineage Support: Arbiter's Reach", type: "new" },
+      { text: "New Lineage Support: Breachlord's Amalgam", type: "new" },
+      { text: "New Lineage Support: Catha's Brilliance", type: "new" },
+      { text: "New Lineage Support: Eonyr's Thunder", type: "new" },
+      { text: "New Lineage Support: Esh's Prowess", type: "new" },
+      { text: "New Lineage Support: Helbrym's Hide", type: "new" },
+      { text: "New Lineage Support: Her Declaration", type: "new" },
+      { text: "New Lineage Support: Medved's Felling", type: "new" },
+      { text: "New Lineage Support: Mórrigan's Insight", type: "new" },
+      { text: "New Lineage Support: Prototype Seventeen", type: "new" },
+      { text: "New Lineage Support: Seraph's Heart", type: "new" },
+      { text: "New Lineage Support: Styrn's Ferocity", type: "new" },
+      { text: "New Lineage Support: Styrn's Mountain", type: "new" },
+      { text: "New Lineage Support: Tangmazu's Thurible", type: "new" },
+      { text: "New Lineage Support: Trickster's Shard", type: "new" },
+      { text: "New Lineage Support: Tul's Avalanche", type: "new" },
+      { text: "New Lineage Support: Uhtred's Constellation", type: "new" },
+      { text: "New Lineage Support: Uhtred's Rite", type: "new" },
+      { text: "New Lineage Support: Vorana's Siege", type: "new" },
+      { text: "New Lineage Support: Vruun's Inevitability", type: "new" },
+      { text: "New Lineage Support: Vruun's Aftermath", type: "new" },
+      { text: "47 new Unique items added — Mageblood, Facebreaker, Loreweave, Voices, The Hollow Mask, Geofri's Sanctuary, Berek's set, Decree of Acuity/Flight/Loyalty, Duality, Eventide Petals, Eyes of the Runefather, Farrow's Gift, Forgotten Warden, Gatecrasher, Horror's Flight, Ironbound, Liminal Coil, Mastered Domain, Nightfall, Opportunity, Redemption, Periphery, Sadist's Mercy, Serle's Grit, Spiteful Floret, Split Personality, Surge of the Tide, Sylvan's Effigy, The Auspex, The Ordained, The Raven's Flock, The Sunken Vessel, The Unleashed, Twisted Empyrean, Vestige of Darkness, Veilpiercer, …", type: "new" },
+      { text: "8 new Idols from Azmerian-Spirit-possessed monsters.", type: "new" },
+      { text: "New supports: Minion Splash and Minion Splash II (Strength) — Minions' Strikes get Melee Splash.", type: "new" },
+      { text: "Fragment Stash Tab now available in PoE2 (auto-granted to existing PoE1 owners).", type: "new" },
+      { text: "Build Guides: .build files can be downloaded and applied in-client for passives/gems/supports.", type: "new" },
+      { text: "Trade Market quick-search via Shift+Alt-Click on an item.", type: "new" },
+      { text: "Party play: quickly revive fallen party members after defeating a boss.", type: "buff" },
+      { text: "Press Escape to skip NPC dialogue sequences.", type: "buff" },
+      { text: "Reforging Bench added to the entrance of the Trial of the Sekhemas.", type: "buff" },
+      { text: "Continued incremental sound, art, effects and environment polish.", type: "neutral" }
+    ]
+  },
+  {
+    id: "ascendancy",
+    title: "Ascendancy Changes (Direct)",
+    blurb: "Listed in the patch notes; the full class/ascendancy roster is in the dedicated tab.",
+    changes: [
+      { text: "Into the Breach: Red Flame Leech 20% Life (was 15%), Blue Flame Leech 20% Mana (was 15%). Wording clarified; pickup range modifiers now affect Flame visibility (visual only).", type: "buff", tag: "Acolyte of Chayula" },
+      { text: "Vitality Siphon: now 20% of Spell Damage Leeched as Life (was 10%).", type: "buff", tag: "Blood Mage" },
+      { text: "Rapid River notable removed; replaced in position by Now and Again.", type: "neutral", tag: "Chronomancer" },
+      { text: "Now and Again reworked: Cascadable Spells 20% chance to Echo, Repeatable Spells 20% chance to Repeat.", type: "buff", tag: "Chronomancer" },
+      { text: "Unbound Encore moved to the previous position of Now and Again.", type: "neutral", tag: "Chronomancer" },
+      { text: "Ultimate Command now requires Unbound Encore.", type: "neutral", tag: "Chronomancer" },
+      { text: "New notable Phased Form: take 30% less Damage; 4s later take 30% of that Hit's Damage.", type: "new", tag: "Chronomancer" },
+      { text: "Temporal Rift: cast time 0.1s (was 0.5s); now also removes Phased Form's delayed damage.", type: "buff", tag: "Chronomancer" },
+      { text: "Inevitable Agony reworked: no longer a Curse; 2s CD; Life-Loss debuff; instant Cull at threshold; 25% of Hit Damage (was 50%); 12s duration; new visuals.", type: "neutral", tag: "Chronomancer" },
+      { text: "Sands of Time: 1–60% increased Skill Speed (was Cast Speed); new visuals.", type: "buff", tag: "Chronomancer" },
+      { text: "Crystalline Potential notable removed.", type: "nerf", tag: "Gemling Legionnaire" },
+      { text: "New notable Essence of Virtue: grants Virtuous Barrier Skill (Mote accumulation per attribute).", type: "new", tag: "Gemling Legionnaire" },
+      { text: "Advanced Thaumaturgy no longer grants Thaumaturgical Dynamism — instead Gem Quality grants Socketed Skills an extra effect. All gems gain a new quality stat.", type: "neutral", tag: "Gemling Legionnaire" },
+      { text: "Overwhelming Toxicity: 50% less Poison Duration (was 35%).", type: "nerf", tag: "Pathfinder" },
+      { text: "Running Assault: 30% less Movement Speed Penalty while using Skills (was 50%).", type: "nerf", tag: "Pathfinder" },
+      { text: "Obsessive Rituals: 50% less Armour and Evasion (was 35% less).", type: "nerf", tag: "Witchhunter" }
+    ]
+  },
+  {
+    id: "passives",
+    title: "Passive Tree Changes",
+    blurb: "Many notables reworked; ES-recharge-rate small passives heavily restructured.",
+    changes: [
+      { text: "19 new Companion-themed Passive Skills added.", type: "new" },
+      { text: "9 new Life Recoup Speed Passive Skills added.", type: "new" },
+      { text: "New Archon of Undeath cluster (Witch/Sorceress area).", type: "new" },
+      { text: "Ancestral Bond: totem placement free of cost/charges; still reserves 75 spirit; now doubles totem limit (was removed it).", type: "neutral" },
+      { text: "Trusted Kinship: 30% more Reservation Eff of Companion Skills, 20% less of non-Companion; removed Defence trade clauses.", type: "neutral" },
+      { text: "Vaal Pact: 50% more Leech amount, 67% less Leech speed, no non-Leech Life recovery, Leech persists at full Unreserved Life. No longer instant; can use Life Flasks.", type: "neutral" },
+      { text: "Reformed Barrier cluster removed.", type: "nerf" },
+      { text: "Warding Fetish cluster moved; no longer connects to a Jewel Socket.", type: "neutral" },
+      { text: "Stormcharged & Breaking Point cluster no longer connects to a Jewel socket.", type: "nerf" },
+      { text: "Adamant Recovery replaced by Fortified Aegis: 100% inc Armour/Ev/ES from equipped Shield.", type: "neutral" },
+      { text: "Arcane Mixtures: 10% inc Cast Speed after using a Mana Flask (was 25% ES Recharge Rate).", type: "neutral" },
+      { text: "Bastion of the Forest: 10% faster ES Recharge start (was 15%).", type: "nerf" },
+      { text: "Casting Cascade: 6% inc Cast Speed per different recent Spell (was 4%).", type: "buff" },
+      { text: "Chakra of Breathing: 20% faster ES Recharge start (was % per Dex scaling).", type: "neutral" },
+      { text: "Commanding Rage: 2% inc Minion Attack Speed per 5 Rage (was 1% per Rage).", type: "buff" },
+      { text: "Convalescence: 20% faster ES start (was 40%), 10% reduced Recharge Rate (was 15%).", type: "nerf" },
+      { text: "Core of the Guardian: 30% inc Block + 20% reduced max ES (was Shield-based AEV bonus).", type: "neutral" },
+      { text: "Covering Ward: gain 25 ES on Block (was 20), 12% inc Block; lost 25% ES Recharge Rate.", type: "neutral" },
+      { text: "Craving Slaughter: +15 max Rage from a single Glory use in 20s (was stacked +8 per skill, cap 5).", type: "neutral" },
+      { text: "Critical Overload: 15% inc Crit Spell Damage Bonus (was 15% inc Spell Damage on crit recently).", type: "neutral" },
+      { text: "Cunning Fox replaced by The Quick Fox: 20% inc Deflection Rating while moving. Prior small passives now give 20% inc Evasion while moving.", type: "neutral" },
+      { text: "Deadly Force: 15% inc Crit Chance (was 10%), 15% inc Damage on Crit in past 8s (was 25%).", type: "neutral" },
+      { text: "Dependable Ward: +8% Chaos Res, 12% faster ES start (was 25%).", type: "nerf" },
+      { text: "Devoted Protector: 10% faster ES start (was 15%).", type: "nerf" },
+      { text: "Echoing Pulse: Echoed Spells +25% AoE (was a non-functional Final-Repeat clause).", type: "buff" },
+      { text: "Effervescent: 4% inc Cast Speed per different recent Spell (was 4%, condition tightened).", type: "neutral" },
+      { text: "Energising Archon: 30% inc Archon Duration (was 40% ES Recharge Rate while buffed).", type: "neutral" },
+      { text: "Energising Deflection: 12% faster ES start (was 30% Recharge Rate).", type: "neutral" },
+      { text: "Essence Infusion: 12% faster ES start, +12 Int (was +10); removed 40% Recharge Rate.", type: "neutral" },
+      { text: "Fast Metabolism: 40% inc Damage while Leeching (was Leech persists at full Life).", type: "neutral" },
+      { text: "Fortifying Blood: 15% inc Leech amount (was 20%).", type: "nerf" },
+      { text: "Goring: 3% inc Max Life + 20% inc Leech (was -3% Max Life + 30% Leech). +40% Phys removed.", type: "neutral" },
+      { text: "Immortal Infamy: 6% inc Life Recovery Rate (was 10% ES Recharge Rate).", type: "neutral" },
+      { text: "Lifelong Friend ↔ Nurturing Guardian: swapped positions.", type: "neutral" },
+      { text: "Mystic Stance: 12% faster ES start (was 30%).", type: "nerf" },
+      { text: "Patient Barrier: 50% inc Max ES (was 60%).", type: "nerf" },
+      { text: "Quick Response: 10% faster ES start (was 20%), 20% faster on non-Full Life (was 30%).", type: "nerf" },
+      { text: "Rapid Recharge: 12%/12% (was 25%/25%).", type: "nerf" },
+      { text: "Refocus: 20% inc Mana Regen while stationary (was 30% ES Recharge Rate).", type: "neutral" },
+      { text: "Shatter Palm: 20% inc Crit Damage Bonus (was 10% Daze).", type: "neutral" },
+      { text: "Shimmering: 10% faster ES start + 20% inc Evasion when hit recently (was 20% Recovery Rate when not hit).", type: "neutral" },
+      { text: "Staggering Palm: 25% inc Phys (was 20%) + 10% Daze (was 20% Crit Dmg Bonus).", type: "neutral" },
+      { text: "Stormcharged: 8% elemental pen + 5% A/CS with Elemental Skills (was Crit-based bonuses).", type: "neutral" },
+      { text: "Tempered Mind: 15% inc effect of Fully Broken Armour (was 20% Crit Dmg Bonus).", type: "neutral" },
+      { text: "Voracious: 15% Attack Speed while Leeching (was 20% Instant Leech).", type: "neutral" },
+      { text: "Wide Barrier: 30% inc Block + 20% red Armour (was 25% red Defences).", type: "neutral" },
+      { text: "Wyvern's Breath: 40% inc Elemental Ailment Application after Animal Shapeshift (now includes Freeze Buildup).", type: "buff" },
+      { text: "Starting Witch/Sorceress small Spell Damage passives: 10% inc Spell Damage (was 8%).", type: "buff" },
+      { text: "Small faster ES Recharge start passives: now 6% (was 15%).", type: "nerf" },
+      { text: "Small ES Recharge Rate passives removed and replaced by faster ES start at a lower value.", type: "nerf" },
+      { text: "Small Leech passives: 8% (was 10%).", type: "nerf" },
+      { text: "Small Banner AoE passives: 12% (was 15%).", type: "nerf" },
+      { text: "Small Banner Area Tactician passive: 16% (was 20%).", type: "nerf" },
+      { text: "Unsavored Feast (Timeless Notable): Leech Life 35% faster at ≥100 Tribute (was 20% Instant Leech ≥200).", type: "neutral" }
+    ]
+  },
+  {
+    id: "skills",
+    title: "Skill Changes",
+    blurb: "Tuning across dozens of skills — quality reworks and damage adjustments.",
+    changes: [
+      { text: "Fixed-projectile skills (Glacial Lance etc.) can now benefit from 'apply to something else' projectile-count modifiers (Ricochet III).", type: "buff" },
+      { text: "Skills with 0 mana cost now display this cost so cost-add interactions are clearer.", type: "neutral" },
+      { text: "Crossbow Ammunition Skills have a 0 base cost (not disabled) — additional costs now apply.", type: "nerf" },
+      { text: "Oil Ground ignites can no longer compound or be compounded by the same skill use.", type: "nerf" },
+      { text: "All Command Skills: 50% move-speed penalty during use (was 70%).", type: "buff" },
+      { text: "Align Fate: CDR modifiers also apply to visage appearance frequency.", type: "buff" },
+      { text: "Ancestral Warrior Totem: removed hidden 0.6s delay; now 50% of attack time (described on skill).", type: "buff" },
+      { text: "Bonestorm: removed Sustained tag.", type: "neutral" },
+      { text: "Boneshatter: Quality gives 0–20% Attack Speed (was 0–30%).", type: "nerf" },
+      { text: "Comet: damage reduced — 212–318 cold dmg @ lvl 11 (was 223–335), scaling to 787–1181 @ lvl 20 (was 829–1243). Fire-Infused reduced equivalently.", type: "nerf" },
+      { text: "Cull the Weak: Can't be Evaded; 109–281% Attack Damage (was 60–156%); 75% attack speed (was 60%); 8–42 Mana (was 9–46); +15% dash range.", type: "buff" },
+      { text: "Defiance/Dread/War Banner: no Movement Speed penalty; Banner Aura base radius 6m (was 4.5).", type: "buff" },
+      { text: "Earthquake: Aftershock 184–666% (was 160–580%).", type: "buff" },
+      { text: "Eternal Rage: can no longer activate in one weapon set only — must work in both, else fails.", type: "nerf" },
+      { text: "Feral Invocation: no longer bypasses socketed skills' cooldowns.", type: "nerf" },
+      { text: "Flame Breath: Energy Gain penalty similar to Incinerate.", type: "nerf" },
+      { text: "Fortifying Cry: one stack per shield wall detonation; Shockwaves can't hit the same enemy multiple times; Shield Wave 5–7 phys per 15 Armour (was 6–8).", type: "nerf" },
+      { text: "Fragmentation Rounds: Quality grants +0–2 Fragments per Shot (was 0–20% more Phys).", type: "neutral" },
+      { text: "Freezing Salvo: 34–68% more Chill magnitude and Freeze Buildup (was 56–107%).", type: "nerf" },
+      { text: "Gathering Storm: Perfectly Timed dash explodes Tempest Bells for 564–869% Attack Damage; Shocked Ground in the wake; shockwave limit 50; quality grants 0–20% longer perfect window (was +0–8 max shockwaves).", type: "buff" },
+      { text: "Ghost Dance: gain frequency uses CDR; loses a Shroud when hit; regen ES 2% of Evasion/s after losing a Shroud; Shroud every 11.7–10.1s (was 7.6–6.1s).", type: "neutral" },
+      { text: "Grim Feast: Grim Resurrection now has a 1s cooldown.", type: "nerf" },
+      { text: "Ice Shot: Ice Shards no longer have 25% more Freeze Buildup.", type: "nerf" },
+      { text: "Ice Strike: Quality 0–20% inc Attack Speed (was 0–10% more).", type: "buff" },
+      { text: "Lightning Arrow: multiple Beams can no longer chain onto the same target.", type: "nerf" },
+      { text: "Lunar Blessing: triggered Moonbeams no longer count as melee skills.", type: "nerf" },
+      { text: "Magma Barrier: 5–7 Fire per 15 Armour+Evasion on shield (was 6–8).", type: "nerf" },
+      { text: "Mirage Archer/Deadeye: can now be used with channelled skills (Snipe, Plasma Blast, Detonating Arrow).", type: "buff" },
+      { text: "Mirror of Refraction: CDR also applies to mirror appearance frequency.", type: "buff" },
+      { text: "Oil Barrage: mana cost −18%; Empowered Oil Barrage's per-second cost = initial cost; +10% damage on base; −10% on Empowered; power-charge consumption every 1.5s (was 2s).", type: "neutral" },
+      { text: "Parry: AoE matches animation; no bonus Attack Distance.", type: "nerf" },
+      { text: "Poisonburst Arrow: 3s flat poison duration (was scaling 3–4.9s); Quality 0–10% more Poison Mag (was 0–20%).", type: "nerf" },
+      { text: "Pounce: cooldown 6–5.1s @ 3–20 (was 4.9–4s).", type: "nerf" },
+      { text: "Ravenous Swarm: CDR also applies to swarm spawning frequency.", type: "buff" },
+      { text: "Rend: Lightning-Charged double-scaling bug fixed; base damage compensated to 130–405% @ 1–20 (was 120–586%).", type: "neutral" },
+      { text: "Resonating Shield: 5–7 Phys per 15 Armour on shield (was 6–8).", type: "nerf" },
+      { text: "Rolling Magma: Chains 3 times @ lvl 1 (was 2), up to 5 @ 20 (was 4).", type: "buff" },
+      { text: "Rolling Slam: +1s total attack time (was +1.5s); First Slam 75–272% (was 90–367%); Second 150–543% (was 180–735%).", type: "neutral" },
+      { text: "Shattering Spite (Atziri's Contempt Spear): 50% less Damaging Ailment Magnitude; no longer has instant Bloodstone Lance Leech.", type: "nerf" },
+      { text: "Shield Wall: 5–7 Phys per 15 Armour (was 6–8).", type: "nerf" },
+      { text: "Shred: Quality 0–20% inc Attack Speed (was 0–10% more).", type: "buff" },
+      { text: "Snipe: 121–312% (was 133–343%); Explosion 484–1449% (was 454–1358%); Icy Blast 764–3067% (was 913–3062%); 33–50% more dmg with hits from Unique enemies (was always 50%); Icy Blast radius 3m (was 3.2).", type: "neutral" },
+      { text: "Spell Totem: usable while moving with new animation.", type: "buff" },
+      { text: "Supercharged Slam: clearly states its attack time can't be modified. Description only.", type: "neutral" },
+      { text: "Tame Beast: 40% more damage @ lvl 9 → 84% @ lvl 20; immediately summons newly tamed beasts if spirit allows.", type: "buff" },
+      { text: "Tempest Bell: Ancestrally Boostable as a Strike; max 3 active bells (was 1); Shockwave 45–119% @ 3–20 (was 60–132%); trigger every 0.3s (was 0.25s).", type: "buff" },
+      { text: "Toxic Growth: fires 5 Pustules (was 4), limit 5 (was 12); Quality reduced (was +0–2/+0–2 → now +0–1/+0–1).", type: "nerf" },
+      { text: "Thrashing Vines: clarified vine spawn frequency. Description only.", type: "neutral" },
+      { text: "Time of Need: CDR applies to blessing frequency; 9.3–8.1s @ 8–20 (was 11.3–10.1).", type: "buff" },
+      { text: "Volcano: base Crit Chance 8% (was 5%).", type: "buff" },
+      { text: "Whirling Assault: Quality 0–20% inc Attack Speed (was 0–15% more).", type: "buff" },
+      { text: "Wing Blast: Shockwave deals +25% damage at all levels.", type: "buff" }
+    ]
+  },
+  {
+    id: "supports",
+    title: "Support Changes",
+    blurb: "Standardised Seals system; balance pass across many supports.",
+    changes: [
+      { text: "Unleash/Expand/Salvo/Freezing Salvo unified under a single Seal system; behaviour standardised.", type: "neutral" },
+      { text: "Freezing Salvo and Salvo Support can now gain Seals while performing the relevant skill.", type: "buff" },
+      { text: "Salvo Support: Seal every 1s, cap 6, +1 projectile per Seal (was 2s, cap 3, +2 per Seal).", type: "neutral" },
+      { text: "Advancing Storm: now supports any Storm Skill under any conditions.", type: "buff" },
+      { text: "Arjun's Medal: 25% chance to load a bolt on Killing Blow (was 100%).", type: "nerf" },
+      { text: "Atziri's Impatience: can no longer support Persistent Skills.", type: "nerf" },
+      { text: "Bhatair's Vengeance: 1% of Damage as Cold per 2 Rage (15s) on Freeze (was 1% per 1 Rage, 20s).", type: "nerf" },
+      { text: "Brink I: can be cut as a lvl 1 Support Gem (was lvl 2).", type: "buff" },
+      { text: "Culmination II: removed 50% slower combo loss; lose combo if no combo gained in 6s (was 4s); cap 10 (was 20); 4% more dmg per combo (was 2%).", type: "neutral" },
+      { text: "Corrupting Cry I/II: triggers a Corrupted Blood skill scaling with gem level (no longer modifies the supported skill).", type: "neutral" },
+      { text: "Decaying Hex: triggers a Decay skill scaling with gem level (was a curse modifier).", type: "neutral" },
+      { text: "Dialla's Desire: +5% Quality of Supported Skills (was +10%).", type: "nerf" },
+      { text: "Doedre's Undoing: Cursed Ground spawns Witchtoads that explode for Chaos (was Hazard ground).", type: "neutral" },
+      { text: "Infernal Legion I: minions take 10% of max Life as Fire DPS (was 20%); Ignite radius unchanged.", type: "nerf" },
+      { text: "Infernal Legion II: minions take 10% DPS (was 20%), radius 2m, +20% Fire Res to minions.", type: "neutral" },
+      { text: "Infernal Legion III: no longer obtainable.", type: "nerf" },
+      { text: "Living Lightning: no longer replaces minions when summoning at max count.", type: "buff" },
+      { text: "Morgana's Tempest: now supports any Storm Skill under any conditions.", type: "buff" },
+      { text: "Overabundance III: now properly describes that it can't support Persistent Skills.", type: "neutral" },
+      { text: "Overextend: no longer obtainable; existing items unaffected.", type: "nerf" },
+      { text: "Paquate's Pact: triggers Corrupted Blood skill (no longer modifies skill); removed Life cost per CB; now Supported Skills cost 10% max Life per recent use up to 30%.", type: "neutral" },
+      { text: "Rage I/II/III: can now support Minion Skills.", type: "buff" },
+      { text: "Ratha's Assault: 4 bolts on Dodge (was 5); +3 bolts (was 4); 10% inc Attack Speed (was 20%).", type: "nerf" },
+      { text: "Refraction I: Banner skills grant Allies Deflection = 15% of Evasion.", type: "buff" },
+      { text: "Refraction II: same as I, but 20%.", type: "buff" },
+      { text: "Shock Conduction II: no longer obtainable.", type: "nerf" },
+      { text: "Static Shocks: clarified trigger from Shocking Hits.", type: "neutral" },
+      { text: "Uhtred's Augury: +2 to Supported Skill level if exactly 2 other supports (was +3).", type: "nerf" },
+      { text: "Uhtred's Omen: +2 if exactly 1 other support (was +3).", type: "nerf" },
+      { text: "Volt: 2 Voltaic Charge per metre (was 3); 1% damage as Lightning per Charge (was 5% per 10).", type: "neutral" }
+    ]
+  },
+  {
+    id: "uniques",
+    title: "Unique Item Changes",
+    blurb: "Big balance pass on existing uniques; many can be re-Divined to new values.",
+    changes: [
+      { text: "Ab Aeterno: removed Movement/Skill Speed penalty per Dodge Roll; 200–250% inc Armour/Ev/ES (was 100–150%); immune to Slows while Sprinting; gain Overencumbrance 4s on Dodge.", type: "buff" },
+      { text: "Apep's Supremacy: removed 30–50% faster ES start.", type: "nerf" },
+      { text: "Atziri's Acuity reworked: 150–200% inc Armour, +100–150 Life, 10% Phys Attack Leech as Life, 10% Phys hits cause Blood Loss + Vaal Pact, grants Herald of the Royal Queen.", type: "buff" },
+      { text: "Sierran Inheritance (Body Armour): 15–30% inc ES Recharge Rate (was 30–50% faster ES start).", type: "neutral" },
+      { text: "Brass Dome: 500–600% inc Armour (was 700–800%).", type: "nerf" },
+      { text: "Blackflame Ring: rebuilt — Withered also boosts Fire Damage taken; Ignites deal Chaos; Withered never expires on enemies you Ignite; 80–100% Ignite Magnitude (was 50%); 60–75% reduced Ignite Duration (was 50%).", type: "buff" },
+      { text: "Blistering Bond: Fire Damage now contributes to Bleeding Magnitude; Bleeds deal Fire instead of Phys.", type: "buff" },
+      { text: "Carnage Heart: 25–50% inc Damage while Leeching.", type: "buff" },
+      { text: "Chober Chaber: +2–3 to Level of All Minion Skills.", type: "buff" },
+      { text: "Death's Harp: no longer fires +3 arrows — now +250–330% Surpassing Chance for an Additional Arrow.", type: "neutral" },
+      { text: "Elevore: 1 Charm Charge/s (was 0.5); +1–2 Charm Slots (was +1).", type: "buff" },
+      { text: "Eshtera's Path: no longer 'Cold Res unaffected by Area Penalties' — now +5–10% Fire and Cold Res per equipped item with a Lightning Res mod.", type: "neutral" },
+      { text: "Glowswarm Ring: Mana Flask use grants Guard = 100% of flask recovery for 4s.", type: "buff" },
+      { text: "Hollow Mask: grants Wildwood's Gifts — see Ancient Blooms; Remnants you create affect Allies; 80–100% inc Reservation Eff of Remnant Skills.", type: "buff" },
+      { text: "Husk of Dreams renamed Reverie: grants Rite of Restoration; Non-Unique Life Flasks apply effects constantly; cannot use Life Flasks; no instant flask recovery; flasks recover only you; 40–60% less Life Flask Recovery.", type: "neutral" },
+      { text: "Hyrri's Ire: 100–150% inc Evasion (was 200–250%); +10–20% Damage as Cold (was 15–25%).", type: "nerf" },
+      { text: "Keeper of the Arc: 240–340% inc Armour and ES (was 150–250%).", type: "buff" },
+      { text: "Levinstone Ring: no longer +1 to all Lightning Skills — now Lightning Skills Chain +1 times.", type: "neutral" },
+      { text: "Megalomaniac: now drops identified.", type: "buff" },
+      { text: "Plaguefinger: cannot inflict Elemental Ailments.", type: "nerf" },
+      { text: "Prized Pain: 15–25% chance to deal Thorns damage on Melee Hits (was guaranteed on Stuns).", type: "neutral" },
+      { text: "Radiant Grief: enemies in Presence are Ignited as if dealt 200 Base Fire (was 100).", type: "buff" },
+      { text: "Safrin's Resolve: +5–10% Cold and Lightning Res per equipped item with Fire Res mod (was Lightning Res unaffected by Area Penalties).", type: "neutral" },
+      { text: "Seed of Cataclysm: 5% reduced Crit Spell Damage Bonus per recent Spell Crit + 15–30% chance for Spell Crits to be Lucky (was 30–50% inc Crit Spell Damage Bonus).", type: "neutral" },
+      { text: "Sekhema's Resolve Rings renamed to Safrin's Resolve, Zaida's Longevity and Eshtera's Path.", type: "neutral" },
+      { text: "Sine Aequo: 150–200% inc Armour/Ev/ES (was 100–150%); removed 'Immobilised take 20% more dmg'; new: 30–50% inc Damage against Immobilised.", type: "buff" },
+      { text: "Soul Mantle: +75 Spirit (was 20–30% reduced Totem Life).", type: "buff" },
+      { text: "Svalinn (Shield): Cast on Block Skill's Supported Skills cost nothing; +50–100 Runic Ward.", type: "buff" },
+      { text: "Zaida's Longevity: +5–10% Fire and Lightning Res per equipped item with Cold Res mod (was Lightning Res unaffected by Area Penalties).", type: "neutral" },
+      { text: "Zerphi's Genesis: 50% of Life Flask charges granted to your Charms; corrupted-gem skills 15–25% inc Cost Eff during flask; 25–50% inc Corrupted Charm Effect Duration.", type: "buff" }
+    ]
+  },
+  {
+    id: "items",
+    title: "Item Changes",
+    blurb: "Currency rarity rebalanced; armour/evasion scaling at high levels; runes/idols pass.",
+    changes: [
+      { text: "Greater and Perfect currencies are rarer overall — Transmutation and Augmentation significantly rarer.", type: "nerf" },
+      { text: "Greater Orbs of Transmutation/Augmentation: min mod level 44 (was 55); droppable from Act 4.", type: "buff" },
+      { text: "Divine Orbs are more common.", type: "buff" },
+      { text: "Corruption: numeric-randomisation outcomes now multiply each mod by current value (no longer randomise within range).", type: "neutral" },
+      { text: "Sanctifying now multiplies values too.", type: "neutral" },
+      { text: "Omen of Corruption is no longer obtainable.", type: "nerf" },
+      { text: "Campaign Martial Weapons and Flasks more likely to be the best basetype for their level.", type: "buff" },
+      { text: "Campaign Essences slightly more numerous overall, but Essence of the Infinite share significantly reduced.", type: "buff" },
+      { text: "Armour scaling at high levels increased — ~33% more @ lvl 65 tapering to +15% @ lvl 80+.", type: "buff" },
+      { text: "Evasion scaling at high levels increased — ~33% more @ lvl 65 tapering to +15% @ lvl 80+.", type: "buff" },
+      { text: "ES from items ~+8% @ lvl 65, unchanged @ lvl 80+.", type: "buff" },
+      { text: "Vile Robe base ES 171 (was 184).", type: "nerf" },
+      { text: "Existing armour-base values auto-adjusted; mod values can be Divined.", type: "neutral" },
+      { text: "One-hand Maces base range 1.3 (was 1.1), Two-hand 1.5 (was 1.3), Quarterstaves 1.4 (was 1.3).", type: "buff" },
+      { text: "Obliterator Bow and Artillery Bow: 1.1 APS (was 1.15).", type: "nerf" },
+      { text: "Warden/Guardian Bows implicit: 25–35% chance to Chain (was 20–30%).", type: "buff" },
+      { text: "Rabid/Fury/Maji Talismans implicit: +7–10 max Rage (was +8–12).", type: "nerf" },
+      { text: "Voltfang/Thunder Talismans implicit: 20–30% inc Shock Magnitude (was 15–25%).", type: "buff" },
+      { text: "Alternate Quality items (Breach Catalysts) may be salvaged to return Catalysts.", type: "buff" },
+      { text: "+Lvl Melee/Projectile Skills on 2H Attack Weapons: T1 +5 (was +7); lower tiers adjusted.", type: "nerf" },
+      { text: "+Lvl Melee/Projectile Skills on 1H Attack Weapons: T1 +4 (was +5); lower tiers adjusted.", type: "nerf" },
+      { text: "+Lvl Projectile Skills on Quivers: +1 (was +2).", type: "nerf" },
+      { text: "+Lvl all Gems on Attack Weapons can now only roll above lvl 18.", type: "nerf" },
+      { text: "Surpassing chance to fire an additional Arrow added to Quiver mod pool.", type: "new" },
+      { text: "Perfect Essence of Battle: +3 lvl Attack Skills on 2H Melee/XBow (was +5); +2 on 1H Melee/Bow (was +3).", type: "nerf" },
+      { text: "Essence of Hysteria: 20–23% inc ES Recharge Rate on Foci (was 41–45%).", type: "nerf" },
+      { text: "Body Runes: +30/45/60 Life on Armour (was +20/30/40); +30/40/50 ES on Staves/Wands; 3/4/5% Phys Leech on Martial.", type: "buff" },
+      { text: "Mind Runes: improved Mana values on Armour, Staves/Wands and Phys-to-Mana Leech.", type: "buff" },
+      { text: "Rebirth Runes: better Life on kill on Martial (15/25/35) and Life Regen on Armour (0.35/0.4/0.45%).", type: "buff" },
+      { text: "Inspiration Runes: better Mana on kill (10/20/30) and Mana Regen on Staves/Wands (20/25/30%).", type: "buff" },
+      { text: "Stone Runes: 20/30/40% Stun Buildup on Martial; +50/75/100 Stun Threshold on Armour.", type: "buff" },
+      { text: "Vision Runes: better Accuracy on Martial and Flask Recovery on Armour (8/12/16%).", type: "buff" },
+      { text: "Desert Runes: +10/14/18% Fire Res on Armour; Bonded weapon mod: 30% inc Ignite Magnitude (was 25%).", type: "buff" },
+      { text: "Glacial Runes: +10/14/18% Cold Res on Armour.", type: "buff" },
+      { text: "Storm Runes: +10/14/18% Lightning Res on Armour.", type: "buff" },
+      { text: "Robust/Adept/Resolve Runes: +6/9/12 attribute on Equipment (was +6/8/10).", type: "buff" },
+      { text: "Standard Rune Bonded mods: 20 Life and 20 Mana on Armour (was 10/10).", type: "buff" },
+      { text: "Lesser Rebirth Runes: 4% inc ES Recharge Rate on Wand/Staff (was 12%). Applies retro-actively.", type: "nerf" },
+      { text: "Rebirth Runes: 6% inc ES Recharge Rate on Wand/Staff (was 15%). Retro.", type: "nerf" },
+      { text: "Greater Rebirth Runes: 8% inc ES Recharge Rate on Wand/Staff (was 18%). Retro.", type: "nerf" },
+      { text: "Craiceann's Rune of Recovery: 30% inc ES Recharge Rate on Body Armour (was 50%). Retro.", type: "nerf" },
+      { text: "Lady Hestra's Rune of Winter: +19–28 Cold against Chilled/Frozen (was unconditional).", type: "nerf" },
+      { text: "Thane Leld's Rune of Spring: +1–60 Lightning against Shocked (was unconditional).", type: "nerf" },
+      { text: "Thane Myrk's Rune of Summer: +23–34 Fire against Ignited (was unconditional).", type: "nerf" },
+      { text: "All Idols are now socketable into Sceptres.", type: "buff" },
+      { text: "Idol of Egrin: 20% inc Curse Duration in a Sceptre.", type: "buff" },
+      { text: "Idol of Eeshta: 15% inc Cost Eff in Helmet (was 12%); 30% inc Mana Recovery while companion in Presence in Sceptre.", type: "buff" },
+      { text: "Idol of Grold: moved to Boots; 50% inc total Power counted by Warcries (was 20%); Sceptre 15% inc Damage per different companion; Bonded 30% glory generation (was 20%).", type: "buff" },
+      { text: "Idol of Maxarius: 0.2 Flask Charges/s in a Sceptre.", type: "buff" },
+      { text: "Idol of Ralakesh: 40% inc Armour/Ev/ES while companion in Presence in Sceptre.", type: "buff" },
+      { text: "Idol of Sirrius: Allies 8% inc Movement Speed in Sceptre; Bonded 20% reduced Slow potency (was 15%).", type: "buff" },
+      { text: "Idol of Thruldana: Allies 13–27 added Attack Chaos Damage in Sceptre.", type: "buff" },
+      { text: "Bear Idol: 10% inc AoE in Helmets (was 8%); Bonded 12% inc Companion Reservation Eff (was 10%).", type: "buff" },
+      { text: "Boar Idol: 0.5% of your Max Life regen for Allies in Presence (was flat 8 life/s); Bonded 25% Warcry CDR on Gloves (was 15%).", type: "buff" },
+      { text: "Cat Idol: 25% inc Accuracy in Gloves (was 15%); Bonded 30% Charm Charges gained on Gloves (was 20%).", type: "buff" },
+      { text: "Fox Idol: limit 1; Other Idols in same item also grant Bonded effects in Body Armours; Bonded +5% Quality of all Skills (was +4 attribs).", type: "neutral" },
+      { text: "Owl Idol: 12% CDR in Foci (was 10%); Allies 10% Cast Speed in Sceptre; Bonded 20% effect of Archon Buffs in Foci.", type: "buff" },
+      { text: "Ox Idol: 15% Block in Shields/Bucklers (was 10%); Allies +12% Elem Res in Sceptre; Bonded 15% unlucky enemy hits in Shields.", type: "buff" },
+      { text: "Primate Idol: 15% Minion Life in Helmets; 40% Allies dmg in Sceptre; Bonded 15% further Remnant collection (was 20%).", type: "buff" },
+      { text: "Rabbit Idol: limit 1; 12% Item Rarity in Body Armours (was 5%); 15% inc Spirit in Sceptres; Bonded 10% gold quantity (was 5%).", type: "buff" },
+      { text: "Snake Idol: 8% Curse Magnitude in Gloves (was 5%); Allies 10% Attack Speed in Sceptre; Bonded 15% Remnant Effect.", type: "buff" },
+      { text: "Stag Idol: limit 1; 15% chance to Fork projectiles in Helmets; Bonded 30% chance for extra Projectile when Forking.", type: "neutral" },
+      { text: "Wolf Idol: 15% Bleed Magnitude in Gloves (was 10%); Allies 20% Crit Dmg Bonus in Sceptre; Bonded 25% reduced incoming Bleed Magnitude.", type: "buff" },
+      { text: "Atmohua's Soul Core of Retreat: grants 15% of max ES as Ailment & Stun Threshold (was 30% faster ES start).", type: "neutral" },
+      { text: "Ruby Jewel max Rage: +1–2 (was +1).", type: "buff" },
+      { text: "Sapphire Jewel inc Chaos Damage: 7–13% (was 6–12%).", type: "buff" },
+      { text: "Suffixes granting faster ES start no longer roll on Foci, Int Body Armours, Jewels.", type: "nerf" },
+      { text: "Inc ES Recharge Rate suffixes can now roll on Int Body Armours.", type: "buff" },
+      { text: "Arcane Raiment/Sacramental Robe implicit: 15–25% inc ES Recharge Rate (was 40–50% faster ES start).", type: "neutral" },
+      { text: "'Fevered' prefix no longer rolls on Time-Lost Sapphire/Sapphire Jewels.", type: "nerf" },
+      { text: "of Diffusion/Dispersal/Enlivening suffixes no longer roll on Body Armours/Foci.", type: "nerf" },
+      { text: "of Buffering suffix: 12–15% inc ES Recharge Rate (was 36–40%).", type: "nerf" },
+      { text: "of Ardour: 16–19% (was 41–45%).", type: "nerf" },
+      { text: "of Suffusion: 20–23% (was 46–50%).", type: "nerf" },
+      { text: "Cast Speed mods on Rings/Amulets no longer share with Foci/Wands; higher level thresholds.", type: "neutral" },
+      { text: "Banner AoE on Jewels: 6–16% (was 10–20%).", type: "nerf" },
+      { text: "Desecrated mods granting Instant Leech can no longer roll.", type: "nerf" },
+      { text: "Squire's / Journeyman's / Precise / Reliable weapon mods now require higher item level minimums.", type: "neutral" },
+      { text: "'Gladiatoral' Helm basetype renamed to Cassis Helm.", type: "neutral" },
+      { text: "Oswald no longer undercuts the Priceless Idols (3k/4k/6k gold, was 500/1k/1.5k).", type: "buff" },
+      { text: "Weapon gold prices for asynchronous trade +50%.", type: "neutral" },
+      { text: "Desecrated 'of Union' map modifier is no longer functional.", type: "neutral" }
+    ]
+  },
+  {
+    id: "monsters",
+    title: "Monster Changes",
+    blurb: "Culling, Leech resistance scaling, and assorted boss-quality tweaks.",
+    changes: [
+      { text: "Culling Strike Threshold on Normal enemies: 35% of Max Life (was 30%).", type: "buff" },
+      { text: "Monster Leech resistance starts later and is lower at every level; equal across rarities.", type: "buff" },
+      { text: "Essence Monster Packs now affected by Pack Size modifiers.", type: "buff" },
+      { text: "Azmeri Spirits released from monsters retain power and empower other released spirits.", type: "nerf" },
+      { text: "Priest of the Sun beam no longer ignores some walls.", type: "neutral" },
+      { text: "Viper Napuatzi's arena shrink: now refills some Flask charges.", type: "buff" },
+      { text: "Burning Dead in Ogham Village deal a portion as Fire (was purely Phys).", type: "neutral" },
+      { text: "Lightning Doryani Elite Monster: improved visuals/telegraphing.", type: "neutral" }
+    ]
+  },
+  {
+    id: "quests",
+    title: "Quest Changes",
+    blurb: "Minor progression smoothing.",
+    changes: [
+      { text: "Can't enter Plunder's Point until all 4 Map Pieces are turned in at Kingsmarch.", type: "nerf" },
+      { text: "Navali now gives a Greater Mind Rune in Halls of the Dead (was Lesser).", type: "buff" },
+      { text: "No longer required to visit Halani Gates to access Traitor's Passage after freeing Risu.", type: "buff" }
+    ]
+  },
+  {
+    id: "ui",
+    title: "User Interface Changes",
+    blurb: "Accessibility, controller polish, and discoverability improvements.",
+    changes: [
+      { text: "Accessibility settings: increase popup size (Options → UI).", type: "buff" },
+      { text: "New dedicated dodge-roll keybind that does not sprint when held (unbound by default).", type: "buff" },
+      { text: "Hideout Decorations list: 'Show Only Available' option for M&K.", type: "buff" },
+      { text: "Click-to-move: clicking while channelling a move-allowed skill no longer interrupts it.", type: "buff" },
+      { text: "Improved clarity, load times, perf and directionality on Acts 1–3 World Maps.", type: "buff" },
+      { text: "Skill popouts no longer move modified stats to the top (still shown in blue).", type: "neutral" },
+      { text: "Merchant Tab Shop notifications now indicate when a sold item was in another league.", type: "buff" },
+      { text: "Ritual UI reroll button pulses when free rerolls are available.", type: "buff" },
+      { text: "Empowered Minions update the 'Minion' display text.", type: "buff" },
+      { text: "Augments Stash Tab updated — five sections.", type: "neutral" },
+      { text: "Marking an enemy now shows the Mark on their life bar.", type: "buff" },
+      { text: "Max Rage, Rage loss delay, and Rage loss/sec shown in the character panel.", type: "buff" },
+      { text: "Search textbox character limit raised to 250.", type: "buff" },
+      { text: "Item text copy now always uses advanced description format.", type: "neutral" },
+      { text: "Item text search now matches advanced description format.", type: "neutral" },
+      { text: "Favourite trades on Currency Exchange (M&K).", type: "buff" },
+      { text: "Pin a tracking scroll to your social profile.", type: "buff" },
+      { text: "Preview MTX weapon skins without owning the weapon type.", type: "buff" },
+      { text: "Hideout: top-down camera for controller editing.", type: "buff" },
+      { text: "Quick currency-application switching on controller.", type: "buff" },
+      { text: "Currency Exchange UI reworked for controller.", type: "buff" },
+      { text: "Better target selection for items/interactables with controller.", type: "buff" },
+      { text: "Options menu updated and restructured.", type: "neutral" },
+      { text: "In-game clock option enabled on PlayStation and Xbox.", type: "buff" }
+    ]
+  },
+  {
+    id: "mtx",
+    title: "Microtransaction Changes",
+    blurb: "Big batch of PoE1 cosmetics now usable in PoE2.",
+    changes: [
+      { text: "Enabled many existing PoE1 Armour Sets (Arcane, Arctic Crystal, Assassin, Atlantis, Black and White, Chimera, Coliseum, Cursed, …) for PoE2.", type: "new" },
+      { text: "Enabled a long list of Back Attachments (Apollyon, Arcane Cloak, Assassin Cloak, Azurite, Balefire, Corsair set, Crucible, …) for PoE2.", type: "new" },
+      { text: "Enabled Helmet MTX (Assassin Hood, Black and White Hood, Cursed Hat, Eyrie Hood, Mageguard Hood, Scavenger Hood, Wild Cougar Helmet) for PoE2.", type: "new" },
+      { text: "All remaining Portrait Frame MTX enabled for PoE2.", type: "new" },
+      { text: "Originator's and Awakener's Character Effects enabled for PoE2.", type: "new" },
+      { text: "Something Fishy, Trapped Wisps, Not the Bees! Chest Extra Effects enabled for PoE2.", type: "new" },
+      { text: "Anchor Drop Rare Finisher Effect enabled for PoE2.", type: "new" },
+      { text: "Torture Mace, Mirage Gauntlet, Twilight Helmet Attachment enabled for PoE2.", type: "new" },
+      { text: "Coliseum/Swan/Aquila Crest Helmet Attachments enabled for PoE2.", type: "new" },
+      { text: "Bronze/Silver Marionette skins gain a tier that hides base character armour.", type: "buff" },
+      { text: "Exile's Pilfering Ring and Tracking Scroll of Crafting now also track Hinekora's Lock and Fracturing Orb.", type: "buff" },
+      { text: "Tracking Scroll of Headhunting updated to track new bosses.", type: "buff" }
+    ]
+  },
+  {
+    id: "bugs",
+    title: "Bug Fixes (selected)",
+    blurb: "100+ bug fixes — only the most notable are listed here.",
+    changes: [
+      { text: "Life Flasks usable at full life with Enduring Elixirs again.", type: "neutral" },
+      { text: "Ritualist's Ritual Sacrifice no longer gains a CD specifically at level 20.", type: "neutral" },
+      { text: "Pounce no longer grants additional Mark Effect to Predator's Mark/socketed Marks.", type: "neutral" },
+      { text: "Hollow Palm Technique now correctly replaces unarmed base damage (was adding on top).", type: "neutral" },
+      { text: "Many projectile-count interaction fixes (Rain of Arrows etc.).", type: "neutral" },
+      { text: "Comet quality bonus now functions.", type: "neutral" },
+      { text: "Several couch co-op and crossplay reliability fixes.", type: "neutral" },
+      { text: "Negative Toughness now correctly applies 'more damage taken' multiplicatively.", type: "neutral" },
+      { text: "Bosses can no longer push players out of arenas (Rude!).", type: "neutral" },
+      { text: "Numerous boss respawn / arena / quest-completion fixes (Atziri, Bloated Miller, Iron Count, …).", type: "neutral" },
+      { text: "Audio cue for ES depletion via DoT now plays correctly.", type: "neutral" },
+      { text: "Numerous Mirage Archer/Deadeye supportability fixes.", type: "neutral" }
+    ]
+  }
+];
+
+const CLASSES = [
+  { name: "Warrior",   attribute: "Strength",                ascendancies: [
+    { name: "Titan" },
+    { name: "Warbringer" }
+  ]},
+  { name: "Monk",      attribute: "Dexterity / Intelligence", ascendancies: [
+    { name: "Invoker" },
+    { name: "Acolyte of Chayula" },
+    { name: "Martial Artist", isNew: true, note: "Master of illusions: runes socketed into body, illusory bells, hands-as-weapons." }
+  ]},
+  { name: "Ranger",    attribute: "Dexterity",               ascendancies: [
+    { name: "Deadeye" },
+    { name: "Pathfinder" }
+  ]},
+  { name: "Mercenary", attribute: "Strength / Dexterity",    ascendancies: [
+    { name: "Witchhunter" },
+    { name: "Gemling Legionnaire" },
+    { name: "Tactician" }
+  ]},
+  { name: "Sorceress", attribute: "Intelligence",            ascendancies: [
+    { name: "Stormweaver" },
+    { name: "Chronomancer" }
+  ]},
+  { name: "Witch",     attribute: "Intelligence",            ascendancies: [
+    { name: "Infernalist" },
+    { name: "Blood Mage" },
+    { name: "Lich" }
+  ]},
+  { name: "Huntress",  attribute: "Dexterity / Strength",    ascendancies: [
+    { name: "Amazon" },
+    { name: "Ritualist" },
+    { name: "Spirit Walker", isNew: true, note: "Bonds with spirits of Stag, Owl or Bear; can subdue beasts or summon spectral companions." }
+  ]}
+];
+
+const TYPE_LABEL = { buff: "Buff", nerf: "Nerf", neutral: "Neutral", new: "New" };
+const TYPE_TONE  = { buff: "success", nerf: "danger", neutral: "info", new: "warning" };
+
+// ============================ STATE ============================
+const STORAGE_KEY = "poe2-0-5-0-dashboard-v1";
+const state = (() => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return { category: "overview", filter: "all", search: "" };
+})();
+function persist() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+// ============================ HELPERS ============================
+function allChanges() { return SECTIONS.flatMap(s => s.changes); }
+function countByType(changes) {
+  const out = { buff: 0, nerf: 0, neutral: 0, new: 0 };
+  for (const c of changes) out[c.type]++;
+  return out;
+}
+function ascendancyChanges(name) {
+  const sec = SECTIONS.find(s => s.id === "ascendancy");
+  return sec ? sec.changes.filter(c => c.tag === name) : [];
+}
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") node.className = v;
+    else if (k === "on")  for (const [evt, fn] of Object.entries(v)) node.addEventListener(evt, fn);
+    else if (k === "html") node.innerHTML = v;
+    else if (k === "style") Object.assign(node.style, v);
+    else if (v !== undefined && v !== null && v !== false) node.setAttribute(k, v);
+  }
+  for (const c of children.flat()) {
+    if (c == null || c === false) continue;
+    node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return node;
+}
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+// ============================ RENDER ============================
+function renderHeroStats() {
+  const root = document.getElementById("hero-stats");
+  clear(root);
+  const t = countByType(allChanges());
+  const total = t.buff + t.nerf + t.neutral + t.new;
+  const cards = [
+    { num: total,     lab: "Tracked changes", cls: "" },
+    { num: t.buff,    lab: "Buffs",           cls: "success" },
+    { num: t.nerf,    lab: "Nerfs",           cls: "danger"  },
+    { num: t.neutral, lab: "Neutral",         cls: "info"    },
+    { num: t.new,     lab: "New content",     cls: "warning" }
+  ];
+  for (const c of cards) {
+    root.appendChild(el("div", { class: "stat " + c.cls },
+      el("div", { class: "num" }, String(c.num)),
+      el("div", { class: "lab" }, c.lab)
+    ));
+  }
+}
+
+function renderTabs() {
+  const root = document.getElementById("section-tabs");
+  clear(root);
+  const tabs = [
+    { id: "overview", label: "Overview" },
+    { id: "classes",  label: "Classes & Ascendancies", cls: "classes-tab" },
+    ...SECTIONS.map(s => ({ id: s.id, label: s.title }))
+  ];
+  for (const t of tabs) {
+    const cls = ["pill", t.cls || "", state.category === t.id ? "active" : ""].filter(Boolean).join(" ");
+    root.appendChild(el("button", {
+      class: cls,
+      on: { click: () => { state.category = t.id; persist(); renderTabs(); renderContent(); } }
+    }, t.label));
+  }
+}
+
+function renderTypeFilter() {
+  const root = document.getElementById("type-filter");
+  clear(root);
+  const items = [
+    { id: "all",     label: "All" },
+    { id: "buff",    label: "Buffs",   tone: "success" },
+    { id: "nerf",    label: "Nerfs",   tone: "danger"  },
+    { id: "neutral", label: "Neutral", tone: "info"    },
+    { id: "new",     label: "New",     tone: "warning" }
+  ];
+  for (const i of items) {
+    const cls = [
+      "pill", "sm",
+      i.tone ? `tone-${i.tone}` : "",
+      state.filter === i.id ? "active" : ""
+    ].filter(Boolean).join(" ");
+    root.appendChild(el("button", {
+      class: cls,
+      on: { click: () => { state.filter = i.id; persist(); renderTypeFilter(); renderContent(); } }
+    }, i.label));
+  }
+}
+
+function renderChange(change) {
+  const tone = TYPE_TONE[change.type];
+  return el("div", { class: "change" },
+    el("div", {},
+      el("span", { class: `pill sm tone-${tone} active` }, TYPE_LABEL[change.type])
+    ),
+    el("div", {},
+      el("div", { class: "text" }, change.text),
+      change.tag ? el("div", { class: "tag" }, "↳ " + change.tag) : null
+    )
+  );
+}
+
+function applyFilter(changes) {
+  const q = state.search.trim().toLowerCase();
+  return changes.filter(c => {
+    if (state.filter !== "all" && c.type !== state.filter) return false;
+    if (q && !c.text.toLowerCase().includes(q) && !(c.tag || "").toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function renderSectionView(section) {
+  const counts = countByType(section.changes);
+  const filtered = applyFilter(section.changes);
+  return el("section", {},
+    el("h2", { class: "h2" }, section.title),
+    section.blurb ? el("p", { class: "blurb" }, section.blurb) : null,
+    el("div", { class: "section-stats" },
+      el("div", { class: "stat success" }, el("div", { class: "num" }, String(counts.buff)),    el("div", { class: "lab" }, "Buffs")),
+      el("div", { class: "stat danger"  }, el("div", { class: "num" }, String(counts.nerf)),    el("div", { class: "lab" }, "Nerfs")),
+      el("div", { class: "stat info"    }, el("div", { class: "num" }, String(counts.neutral)), el("div", { class: "lab" }, "Neutral")),
+      el("div", { class: "stat warning" }, el("div", { class: "num" }, String(counts.new)),     el("div", { class: "lab" }, "New"))
+    ),
+    el("hr", { class: "divider" }),
+    filtered.length === 0
+      ? el("p", { class: "italic" }, "No changes match the current filter. Try widening the type filter or clearing the search.")
+      : el("div", {}, ...filtered.map(renderChange))
+  );
+}
+
+function donutSVG(data, size = 280) {
+  const total = data.reduce((s, d) => s + d.value, 0) || 1;
+  const cx = size / 2, cy = size / 2;
+  const rOuter = size * 0.42;
+  const rInner = size * 0.27;
+  const palette = ["#d4a85a","#7fb069","#6ba0c4","#e4a458","#d96b6b","#b489c4","#7ccdc2","#c4a37f","#9aae74","#bfa86d","#8a9aaf","#c47a85"];
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
+  svg.setAttribute("width", "100%");
+  svg.setAttribute("style", "max-width: 340px; display: block; margin: 0 auto;");
+
+  let angle = -Math.PI / 2;
+  data.forEach((d, i) => {
+    const slice = (d.value / total) * Math.PI * 2;
+    const start = angle, end = angle + slice;
+    angle = end;
+    const large = slice > Math.PI ? 1 : 0;
+    const x1 = cx + rOuter * Math.cos(start), y1 = cy + rOuter * Math.sin(start);
+    const x2 = cx + rOuter * Math.cos(end),   y2 = cy + rOuter * Math.sin(end);
+    const x3 = cx + rInner * Math.cos(end),   y3 = cy + rInner * Math.sin(end);
+    const x4 = cx + rInner * Math.cos(start), y4 = cy + rInner * Math.sin(start);
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d",
+      `M ${x1} ${y1} A ${rOuter} ${rOuter} 0 ${large} 1 ${x2} ${y2}
+       L ${x3} ${y3} A ${rInner} ${rInner} 0 ${large} 0 ${x4} ${y4} Z`);
+    path.setAttribute("fill", palette[i % palette.length]);
+    path.setAttribute("stroke", "#0b0a08");
+    path.setAttribute("stroke-width", "2");
+    const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+    title.textContent = `${d.label}: ${d.value} (${((d.value/total)*100).toFixed(1)}%)`;
+    path.appendChild(title);
+    svg.appendChild(path);
+  });
+
+  // center label
+  const tTotal = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  tTotal.setAttribute("x", String(cx));
+  tTotal.setAttribute("y", String(cy - 4));
+  tTotal.setAttribute("text-anchor", "middle");
+  tTotal.setAttribute("fill", "#efe6d2");
+  tTotal.setAttribute("font-size", "22");
+  tTotal.setAttribute("font-weight", "700");
+  tTotal.textContent = String(total);
+  svg.appendChild(tTotal);
+  const tLab = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  tLab.setAttribute("x", String(cx));
+  tLab.setAttribute("y", String(cy + 14));
+  tLab.setAttribute("text-anchor", "middle");
+  tLab.setAttribute("fill", "#7a715f");
+  tLab.setAttribute("font-size", "10");
+  tLab.setAttribute("letter-spacing", "1");
+  tLab.textContent = "TOTAL ENTRIES";
+  svg.appendChild(tLab);
+
+  // legend
+  const legend = el("div", { style: { marginTop: "12px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px 12px", fontSize: "11px" } });
+  data.forEach((d, i) => {
+    legend.appendChild(el("div", { style: { display: "flex", alignItems: "center", gap: "6px", color: "#b8ad95", minWidth: 0 } },
+      el("span", { style: { width: "9px", height: "9px", flex: "0 0 9px", background: palette[i % palette.length], borderRadius: "2px" } }),
+      el("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, title: d.label }, d.label),
+      el("span", { style: { marginLeft: "auto", color: "#7a715f", flex: "0 0 auto" } }, String(d.value))
+    ));
+  });
+
+  const wrap = el("div", {});
+  wrap.appendChild(svg);
+  wrap.appendChild(legend);
+  return wrap;
+}
+
+function renderOverview() {
+  const data = SECTIONS.map(s => ({ label: s.title, value: s.changes.length }));
+  const main = el("div", {},
+    el("div", { class: "callout" },
+      el("div", { class: "title" }, "How to use this dashboard"),
+      el("div", {},
+        "Pick a category above to drill into its changes. Each change is tagged ",
+        el("strong", {}, "Buff"), ", ", el("strong", {}, "Nerf"), ", ",
+        el("strong", {}, "Neutral"), " or ", el("strong", {}, "New"), ". The ",
+        el("strong", {}, "Classes & Ascendancies"), " tab lays out the full 0.5.0 roster, ",
+        "including ascendancies untouched by the patch."
+      )
+    ),
+    el("div", { class: "overview" },
+      el("div", { class: "chart-card" },
+        el("h3", { class: "h3" }, "Changes per category"),
+        el("p", { class: "muted" }, "Total tracked entries by patch-note section."),
+        donutSVG(data)
+      ),
+      (() => {
+        const table = el("table", { class: "heat" });
+        const thead = el("thead", {}, el("tr", {},
+          el("th", {}, "Section"),
+          el("th", { class: "right" }, "Buff"),
+          el("th", { class: "right" }, "Nerf"),
+          el("th", { class: "right" }, "Neutral"),
+          el("th", { class: "right" }, "New"),
+          el("th", { class: "right" }, "Total")
+        ));
+        const tbody = el("tbody", {});
+        SECTIONS.forEach(s => {
+          const c = countByType(s.changes);
+          const tot = c.buff + c.nerf + c.neutral + c.new;
+          const tr = el("tr", {
+            on: { click: () => { state.category = s.id; persist(); renderTabs(); renderContent(); window.scrollTo({ top: document.querySelector("main").offsetTop - 16, behavior: "smooth" }); } }
+          },
+            el("td", {}, s.title),
+            el("td", { class: "right b-success" }, String(c.buff)),
+            el("td", { class: "right b-danger" }, String(c.nerf)),
+            el("td", { class: "right b-info" }, String(c.neutral)),
+            el("td", { class: "right b-warning" }, String(c.new)),
+            el("td", { class: "right b-total" }, String(tot))
+          );
+          tbody.appendChild(tr);
+        });
+        table.appendChild(thead);
+        table.appendChild(tbody);
+        return el("div", {},
+          el("h3", { class: "h3" }, "Section heatmap"),
+          el("p", { class: "muted" }, "Click a row to jump to that section."),
+          el("div", { style: { marginTop: "10px" } }, table)
+        );
+      })()
+    )
+  );
+  return main;
+}
+
+function renderAscendancyCard(asc) {
+  const changes = ascendancyChanges(asc.name);
+  const counts = countByType(changes);
+  const trailing = asc.isNew
+    ? el("span", { class: "pill sm tone-warning active" }, "NEW in 0.5.0")
+    : changes.length === 0
+      ? el("span", { class: "pill sm" }, "Untouched")
+      : el("span", { class: "pill sm tone-info" }, `${changes.length} change${changes.length === 1 ? "" : "s"}`);
+
+  const body = el("div", { class: "card-body" });
+  if (asc.note) body.appendChild(el("div", { class: "small", style: { color: "var(--text-2)", marginBottom: "8px" } }, asc.note));
+  if (changes.length === 0 && !asc.isNew) {
+    body.appendChild(el("div", { class: "italic small" },
+      "No direct ascendancy-level changes in 0.5.0. (Underlying skills, passives or supports may still affect builds.)"
+    ));
+  }
+  if (changes.length > 0) {
+    const sum = el("div", { class: "summary-row" });
+    if (counts.buff)    sum.appendChild(el("span", { class: "pill sm tone-success active" }, `${counts.buff} Buff`));
+    if (counts.nerf)    sum.appendChild(el("span", { class: "pill sm tone-danger active"  }, `${counts.nerf} Nerf`));
+    if (counts.neutral) sum.appendChild(el("span", { class: "pill sm tone-info active"    }, `${counts.neutral} Neutral`));
+    if (counts.new)     sum.appendChild(el("span", { class: "pill sm tone-warning active" }, `${counts.new} New`));
+    body.appendChild(sum);
+    for (const c of changes) body.appendChild(renderChange(c));
+  }
+
+  return el("div", { class: "card" + (asc.isNew ? " is-new" : (changes.length === 0 ? " untouched" : "")) },
+    el("div", { class: "card-header" },
+      el("div", { class: "name" }, asc.name),
+      el("div", { class: "trailing" }, trailing)
+    ),
+    body
+  );
+}
+
+function renderClasses() {
+  const root = el("section", {});
+  root.appendChild(el("h2", { class: "h2" }, "Classes & Ascendancies — 0.5.0 roster"));
+  root.appendChild(el("p", { class: "blurb" },
+    "All seven PoE2 classes and their ascendancies. Two new ones land in 0.5.0: " +
+    "Martial Artist (Monk) and Spirit Walker (Huntress). Ascendancies without direct entries " +
+    "in the patch's Ascendancy Changes section are flagged as Untouched."
+  ));
+  root.appendChild(el("hr", { class: "divider" }));
+
+  const q = state.search.trim().toLowerCase();
+
+  const matchesFilter = (asc) => {
+    const changes = ascendancyChanges(asc.name);
+    const filtered = changes.filter(c => {
+      if (state.filter !== "all" && c.type !== state.filter) return false;
+      if (q && !c.text.toLowerCase().includes(q) && !asc.name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (state.filter === "all" && !q) return true;
+    if (q && asc.name.toLowerCase().includes(q)) return true;
+    if (state.filter === "new" && asc.isNew) return true;
+    return filtered.length > 0;
+  };
+
+  for (const cls of CLASSES) {
+    const visible = cls.ascendancies.filter(matchesFilter);
+    const allDirect = cls.ascendancies.flatMap(a => ascendancyChanges(a.name));
+    const counts = countByType(allDirect);
+    const hasNew = cls.ascendancies.some(a => a.isNew);
+
+    const block = el("div", { class: "class-block" });
+    const header = el("div", { class: "class-header" },
+      el("h3", { class: "h3" }, cls.name),
+      el("span", { class: "pill sm" }, cls.attribute),
+      hasNew ? el("span", { class: "pill sm tone-warning active" }, "New ascendancy") : null,
+      el("span", { class: "spacer" }),
+      el("span", { class: "muted" }, `${allDirect.length} change${allDirect.length === 1 ? "" : "s"} across ${cls.ascendancies.length} ascendanc${cls.ascendancies.length === 1 ? "y" : "ies"}`)
+    );
+    block.appendChild(header);
+
+    if (visible.length === 0) {
+      block.appendChild(el("p", { class: "italic small" }, "No ascendancies match the current filter."));
+    } else {
+      const colCls = visible.length >= 3 ? "cols-3" : visible.length === 2 ? "cols-2" : "cols-1";
+      const grid = el("div", { class: "asc-grid " + colCls });
+      for (const asc of visible) grid.appendChild(renderAscendancyCard(asc));
+      block.appendChild(grid);
+    }
+
+    const sum = el("div", { class: "summary-row", style: { marginTop: "10px" } });
+    if (counts.buff)    sum.appendChild(el("span", { class: "pill sm tone-success" }, `${counts.buff} buff${counts.buff === 1 ? "" : "s"}`));
+    if (counts.nerf)    sum.appendChild(el("span", { class: "pill sm tone-danger" }, `${counts.nerf} nerf${counts.nerf === 1 ? "" : "s"}`));
+    if (counts.neutral) sum.appendChild(el("span", { class: "pill sm tone-info" }, `${counts.neutral} neutral`));
+    if (counts.new)     sum.appendChild(el("span", { class: "pill sm tone-warning" }, `${counts.new} new`));
+    if (sum.children.length > 0) block.appendChild(sum);
+
+    block.appendChild(el("hr", { class: "divider" }));
+    root.appendChild(block);
+  }
+
+  return root;
+}
+
+function renderContent() {
+  const root = document.getElementById("content");
+  clear(root);
+  if (state.category === "overview") {
+    root.appendChild(renderOverview());
+  } else if (state.category === "classes") {
+    root.appendChild(renderClasses());
+  } else {
+    const sec = SECTIONS.find(s => s.id === state.category);
+    if (sec) root.appendChild(renderSectionView(sec));
+    else root.appendChild(el("p", { class: "italic" }, "Unknown section."));
+  }
+}
+
+// ============================ INIT ============================
+document.addEventListener("DOMContentLoaded", () => {
+  renderHeroStats();
+  renderTabs();
+  renderTypeFilter();
+  const search = document.getElementById("search");
+  search.value = state.search;
+  search.addEventListener("input", (e) => {
+    state.search = e.target.value;
+    persist();
+    renderContent();
+  });
+  renderContent();
+});
+</script>
+</body>
+</html>
